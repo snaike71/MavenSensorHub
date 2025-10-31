@@ -1,0 +1,97 @@
+@startuml MavenSensorHub - Diagramme de packages
+
+!define MAIN_COLOR #E1F5FE
+!define MODULE_COLOR #B3E5FC
+!define DEPENDENCY_COLOR #FF5252
+
+package "com.jad.mastersensorhub" as mainApp #MAIN_COLOR {
+}
+
+package "com.jad.utils" as utils #MODULE_COLOR {
+  class Utils
+  interface ILogger
+  class Logger
+  enum LogType
+}
+
+package "com.jad.sensordata" as sensorData #MODULE_COLOR {
+  interface ISensor
+  abstract class AbstractSensor
+  class TemperatureSensor
+  class HumiditySensor
+  class PressureSensor
+  class WindSpeedSensor
+  record SensorData
+  enum SensorType
+  interface ISensorFactory
+  class SensorFactory
+}
+
+package "com.jad.datamanagement" as dataMgmt #MODULE_COLOR {
+  interface IDataManager
+  class DataManager
+  interface IDataProcessor
+  class DataProcessor
+  interface IDataStorage
+  class DataStorage
+  class DataCollector
+  class DataValidator
+}
+
+package "com.jad.reportgeneration" as reportGen #MODULE_COLOR {
+  interface IReportGenerator
+  class ReportGenerator
+  abstract class AbstractReportGenerator
+  class TextReportGenerator
+  class CSVReportGenerator
+  enum ReportType
+}
+
+package "com.jad.userinterface" as userInterface #MODULE_COLOR {
+  interface IUserInterface
+  class UserInterface
+  interface IApplication
+  class Dashboard
+  enum UserAction
+  class UserInteraction
+}
+
+' Dépendances entre modules
+mainApp ..> utils : uses
+mainApp ..> sensorData : uses
+mainApp ..> dataMgmt : uses
+mainApp ..> reportGen : uses
+mainApp ..> userInterface : uses
+
+sensorData ..> utils : uses
+
+dataMgmt ..> sensorData : uses
+dataMgmt ..> utils : uses
+
+reportGen ..> sensorData : uses
+reportGen ..> utils : uses
+
+userInterface ..> dataMgmt : uses
+userInterface ..> sensorData : uses
+
+' Notes
+note right of mainApp
+  Module principal
+  Orchestre tous les autres modules
+  Point d'entrée de l'application
+end note
+
+note right of utils
+  Module utilitaire
+  Aucune dépendance interne
+  Utils, Logger
+end note
+
+note right of sensorData
+  Module de collecte
+  Dépend uniquement de utils
+  Expose SensorData, SensorType
+end note
+
+@enduml
+
